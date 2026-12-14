@@ -1,55 +1,46 @@
-# IST356 Project
+# IST356 Project: Training Log Pipeline
 
-This is an **empty project repository**. Fork it to start your IST356 project. It has the same development environment as the course repository and the assignments, so everything you used in class (Python, pandas, Streamlit, FastAPI, Playwright, Jupyter, pytest) is ready to go.
+A data pipeline for my unning and cycling training log. It reads a TrainingPeaks workout export, cleans it, converts from to miles, minutes, and pace, summarizes the workouts by week, saves the results as CSV files, and shows them in an interactive Streamlit dashboard where the user can filter by activity type and date range.
 
-**Project details, requirements, what to turn in, and the rubric are in the syllabus:**
-https://mafudge.github.io/ist356/syllabus.html#project
+# How to Install and Run the Pipeline
 
-## Getting Started
-
-1. Fork this repository to your own GitHub account.
-2. Open your fork in a GitHub Codespace, or clone it and choose **Reopen in Container** in VS Code (you need Docker Desktop). It uses the same `mafudge/ist356` image as the course.
-3. If your project needs a package the image doesn't have, add it to `requirements.txt`. It is installed when the container is created, or you can run `pip install -r requirements.txt` yourself.
-
-## Folder Layout
-
-| Folder / File | What goes there |
-| --- | --- |
-| `code/` | Your project's Python code. `code/project.py` is a small example; replace it with your own. |
-| `tests/` | Your tests. `test_unit.py` and `test_smoke.py` are examples to copy. |
-| `cache/` | Files your programs save, such as data you download and the output of each pipeline step. |
-| `requirements.txt` | Any extra packages your project needs. |
-
-## Running Your Code
-
-These are the same launch configurations as the course repo. From the VS Code **Run and Debug** panel, open a file and choose:
-
-- **Python Debugger: Current File** runs the open file as a Python program.
-- **Streamlit Run: Current File** runs the open file as a Streamlit app.
-- **FastAPI Run: Current File** runs the open file as a FastAPI app with auto-reload.
-
-From a terminal, run the commands from the repository root:
-
+- Install:
 ```bash
-python code/project.py
-streamlit run code/your_app.py
+pip3 install -r requirements.txt
 ```
 
-## Running Tests
+This installs pandas, seaborn, matplotlib, Streamlit, and pytest. If you see an "externally-managed-environment" error, run `pip3 install --user -r requirements.txt` instead.
 
-The tests work the same way as in the assignments. Use the **Testing** panel in VS Code, or run this from the repository root:
-
+- Run the Pipeline:
 ```bash
-pytest tests
+python3 code/pipeline.py cache/workouts.csv cache/processed
+```
+The first argument is the input CSV. The second is the output folder, which is created if it doesn't exist. The pipeline writes `workouts_clean.csv` and `weekly_summary_runs.csv` to that folder.
+
+- Run the Dashboard:
+```bash
+streamlit run code/dashboard.py
 ```
 
-There are two kinds of example tests:
+Streamlit opens the dashboard in your browser at `http://localhost:8501`. Upload a workout CSV in the sidebar, or leave it empty to use `cache/workouts.csv` if that file exists. Stop the dashboard with Control+C.
 
-- **Unit tests** (`tests/test_unit.py`) check one function at a time on small inputs you can work out by hand.
-- **Smoke tests** (`tests/test_smoke.py`) run a whole program and check that it finishes without crashing.
+- Run the Tests:
+```bash
+pytest
+```
 
-`conftest.py` makes the modules in `code/` importable from your tests (`from project import word_count`). It also runs every test from the repository root, so paths like `cache/data.csv` work the same in your tests and your programs.
+# Data Sources
+- TrainingPeaks CSV Workout export. My own workout history, exported from TrainingPeaks. The pipeline uses these columns: `WorkoutType`, `WorkoutDay`, `DistanceInMeters`, `TimeTotalInHours`, and `HeartRateAverage`. The raw file is not modified and is not committed to this repository.
 
-## Your README
+- Test sample (`tests/data/sample_workouts.csv`). Three rows that were copies from the export: two runs and one bike ride. Used only by the tests.
 
-When you turn in your project, replace this file with your own `README.md`. See the syllabus for what it must include.
+# AI Statement
+I used Claude for this project for:
+- creating a to do list to make sure I included all the needed sections of the project.
+- explaining errors that came up like having slightly incorrect data names in my code compared to the CSV file.
+- helping draft the pytest tests which then I checked myself s they were slightly off in calculations and other small details.
+- fixing errors with streamlit such as the CSV file not loading correctly and making sure there wasn't any data that should be added to the weekly table.
+- Embedded claude code in vscode with the suggested code when writing the main chunks of code.
+
+I wrote the comments myself so that the automatic AI in vscode could help write sections of code and knew what was needed.
+I gave the details that the pipeline needed for visualizations and would check with AI if there was any missing data that should be added. 
